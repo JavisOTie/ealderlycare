@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fish Farming MIS Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #2c5f8a;
+            color: white;
+            padding: 25px 0;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background-color: #4a7fab;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-header span {
+            margin-left: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .human-message {
+            align-self: flex-end;
+            background-color: #2c5f8a;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .agent-message {
+            align-self: flex-start;
+            background-color: #e8f4fc;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .agent-message strong {
+            color: #2c5f8a;
+        }
+        
+        .message-sender {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .human-message .message-sender {
+            color: #c8e1ff;
+            text-align: right;
+        }
+        
+        .agent-message .message-sender {
+            color: #4a7fab;
+        }
+        
+        .input-area {
+            display: flex;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-top: 1px solid #e1e8f0;
+        }
+        
+        #user-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #d1e3f5;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        #user-input:focus {
+            border-color: #2c5f8a;
+        }
+        
+        #send-btn {
+            background-color: #2c5f8a;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        #send-btn:hover {
+            background-color: #1e4970;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-top: 1px solid #e1e8f0;
+        }
+        
+        .quick-btn {
+            background-color: #e8f4fc;
+            color: #2c5f8a;
+            border: 1px solid #c1d9f0;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:hover {
+            background-color: #d4e8f9;
+            transform: translateY(-2px);
+        }
+        
+        .info-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .info-panel h3 {
+            color: #2c5f8a;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f4fc;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .info-card {
+            background-color: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4a7fab;
+        }
+        
+        .info-card h4 {
+            color: #2c5f8a;
+            margin-bottom: 8px;
+        }
+        
+        .info-card p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background-color: #e8f4fc;
+            padding: 12px 18px;
+            border-radius: 18px;
+            border-bottom-left-radius: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background-color: #4a7fab;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            animation: typing 1.5s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .chat-container {
+                height: 65vh;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐟 Fish Farming MIS Assistant</h1>
+            <p>AI-powered guidance for monitoring and managing your fish farm. Get recommendations for feeding, disease control, and profit tracking.</p>
+        </header>
+        
+        <div class="chat-container">
+            <div class="chat-header">
+                <span>Chat with Fish Farming Assistant</span>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <!-- Messages will be inserted here -->
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <span></span><span></span><span></span>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="quick-btn" data-message="What's the recommended feeding schedule for tilapia?">Feeding Schedule</button>
+                <button class="quick-btn" data-message="How do I track expenses and profits?">Track Expenses</button>
+                <button class="quick-btn" data-message="My fish are sick, what should I do?">Fish Health</button>
+                <button class="quick-btn" data-message="How do I register my farm?">Registration</button>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Type your message here... (e.g., I'm farming tilapia in earthen ponds)" autocomplete="off">
+                <button id="send-btn">➤</button>
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h3>How the Fish Farming Assistant Works</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>🐟 Fish Type Detection</h4>
+                    <p>Recognizes fish species like tilapia, catfish, etc. and provides tailored advice.</p>
+                </div>
+                <div class="info-card">
+                    <h4>📊 Growth Monitoring</h4>
+                    <p>Tracks fish growth rates and predicts harvest times based on weight and age.</p>
+                </div>
+                <div class="info-card">
+                    <h4>💰 Profit Tracking</h4>
+                    <p>Helps record expenses and estimate profits for better business decisions.</p>
+                </div>
+                <div class="info-card">
+                    <h4>🏥 Disease Advisory</h4>
+                    <p>Identifies symptoms and suggests actions for common fish diseases.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Fish Farming MIS Assistant | Designed for fish farmers in Kenya and beyond</p>
+            <p>This is a demonstration chatbot. For actual emergencies, contact a fisheries expert.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Initial conversation state
+        const conversation = [
+            {
+                sender: "agent",
+                message: "Hello! Welcome 😊 I'm here to help you with guidance, monitoring, and management of your fish farm. Could you please tell me what type of fish you are farming and the size of your pond?"
+            }
+        ];
+
+        // Keywords and responses for the chatbot
+        const keywordResponses = {
+            // Fish type detection
+            "tilapia": "Great choice. Tilapia performs well in earthen ponds. Are you currently experiencing any challenges such as slow growth, high feed costs, or fish deaths?",
+            "catfish": "Catfish are a good choice for farming. They're hardy and grow quickly. Are you experiencing any specific challenges with your catfish?",
+            "trout": "Trout require cooler water temperatures. Are you farming in a suitable climate or using water temperature control?",
+            
+            // Pond type detection
+            "earthen pond": "Earthen ponds are excellent for natural food production. What's the size of your pond?",
+            "concrete pond": "Concrete ponds allow for better control of water quality. What's the size of your pond?",
+            "tank": "Tank systems offer high-density farming possibilities. What's the capacity of your tank?",
+            
+            // Pond size references
+            "300 square meters": "That's a good size for tilapia farming. How many fish do you have in each pond?",
+            "500 square meters": "That's a substantial pond size. You can stock more fish with proper management.",
+            
+            // Challenges
+            "slow growth": "Slow growth can be caused by several factors: inadequate feeding, poor water quality, or overcrowding. Let me help you identify the cause.",
+            "high feed costs": "Feed costs can be optimized by using the right feeding schedule and monitoring feed conversion ratios.",
+            "fish deaths": "Fish deaths can be concerning. Are there any visible symptoms like spots, discoloration, or abnormal swimming?",
+            
+            // Feeding related
+            "feeding": "Based on your fish type and size, I can calculate a feeding schedule. Do you know the average weight and age of your fish?",
+            "feed schedule": "The system recommends feeding at 3–4% of body weight per day, divided into two feedings (morning and evening).",
+            "150 grams": "For tilapia weighing 150 grams, feed approximately 4.5-6 grams per fish daily, divided into two meals.",
+            "3 months": "At 3 months, tilapia should be growing rapidly. Ensure water quality is optimal and feeding is consistent.",
+            
+            // Business aspects
+            "expenses": "Yes, absolutely. Our Fish Farming MIS allows you to record feed, labor, and medicine costs.",
+            "profits": "You can track fish growth and mortality to estimate profits before harvest.",
+            "track expenses": "The system helps you run fish farming as a business, not just a hobby, by generating simple reports for decision-making.",
+            
+            // Health issues
+            "sick": "The system includes a basic disease advisory module. You can report symptoms such as abnormal swimming, color changes, or low appetite.",
+            "disease": "For disease issues, the system will suggest possible causes, preventive actions, and when to consult a fisheries officer or expert.",
+            
+            // Registration
+            "register": "Great 👍 Let's start by entering your farm name and location. You can register your farm in the system, enter your pond details, and start receiving guidance immediately.",
+            "get started": "You can register your farm in the system, enter your pond details, and start receiving guidance immediately.",
+            
+            // General responses
+            "hello": "Hello! I'm your Fish Farming Assistant. How can I help you today?",
+            "help": "I can help with feeding schedules, growth monitoring, disease advice, and profit tracking. What do you need help with?",
+            "thank": "You're welcome! Is there anything else I can help you with regarding your fish farm?",
+            
+            // Default fallback responses
+            "default": "I understand. As a Fish Farming MIS Assistant, I can help you with feeding recommendations, growth tracking, disease advice, and profit estimation. Could you tell me more about your specific situation?"
+        };
+
+        // Specialized response patterns
+        const patternResponses = [
+            {
+                pattern: /(farming|raising|cultivating).*(tilapia|catfish|trout)/i,
+                response: "Great! I can provide specific guidance for {fish}. What type of pond are you using and what's the size?"
+            },
+            {
+                pattern: /(pond|tank).*(\d+).*(square meters|square metres|sq m|m²)/i,
+                response: "Based on your {size} pond, I can help you calculate optimal stocking density and feeding rates."
+            },
+            {
+                pattern: /(weight|weighing|grams).*(\d+).*(grams|g)/i,
+                response: "For fish weighing {weight}, I recommend feeding at 3-4% of body weight daily. Do you know their age?"
+            },
+            {
+                pattern: /(age|old).*(\d+).*(months|days|weeks)/i,
+                response: "At {age}, your fish should be growing well with proper feeding. Are you monitoring water quality regularly?"
+            }
+        ];
+
+        // DOM elements
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const quickButtons = document.querySelectorAll('.quick-btn');
+
+        // Initialize chat with initial message
+        document.addEventListener('DOMContentLoaded', function() {
+            renderConversation();
+        });
+
+        // Send message when send button is clicked
+        sendBtn.addEventListener('click', sendMessage);
+
+        // Send message when Enter key is pressed
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Quick action buttons
+        quickButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const message = this.getAttribute('data-message');
+                userInput.value = message;
+                sendMessage();
+            });
+        });
+
+        // Function to send a message
+        function sendMessage() {
+            const message = userInput.value.trim();
+            
+            if (message === '') return;
+            
+            // Add human message to conversation
+            addMessage('human', message);
+            
+            // Clear input
+            userInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Simulate AI thinking time
+            setTimeout(() => {
+                // Generate and add agent response
+                const response = generateResponse(message);
+                addMessage('agent', response);
+                
+                // Hide typing indicator
+                hideTypingIndicator();
+                
+                // Scroll to bottom
+                scrollToBottom();
+            }, 1000 + Math.random() * 1000);
+        }
+
+        // Function to add a message to the chat
+        function addMessage(sender, message) {
+            conversation.push({sender, message});
+            renderConversation();
+            scrollToBottom();
+        }
+
+        // Function to render the entire conversation
+        function renderConversation() {
+            chatMessages.innerHTML = '';
+            
+            conversation.forEach(msg => {
+                const messageElement = document.createElement('div');
+                messageElement.className = `message ${msg.sender}-message`;
+                
+                const senderElement = document.createElement('div');
+                senderElement.className = 'message-sender';
+                senderElement.textContent = msg.sender === 'human' ? 'Fish Farmer' : 'Fish Farming Assistant';
+                
+                const textElement = document.createElement('div');
+                textElement.textContent = msg.message;
+                
+                messageElement.appendChild(senderElement);
+                messageElement.appendChild(textElement);
+                chatMessages.appendChild(messageElement);
+            });
+        }
+
+        // Function to generate a response based on user input
+        function generateResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            // Check for pattern matches first
+            for (const patternResponse of patternResponses) {
+                const match = lowerInput.match(patternResponse.pattern);
+                if (match) {
+                    let response = patternResponse.response;
+                    
+                    // Replace placeholders with matched values
+                    if (match[2]) {
+                        response = response.replace('{fish}', match[2]);
+                        response = response.replace('{size}', match[2] + ' ' + (match[3] || ''));
+                        response = response.replace('{weight}', match[2] + ' ' + (match[3] || 'grams'));
+                        response = response.replace('{age}', match[2] + ' ' + match[3]);
+                    }
+                    
+                    return response;
+                }
+            }
+            
+            // Check for keyword matches
+            for (const [keyword, response] of Object.entries(keywordResponses)) {
+                if (lowerInput.includes(keyword.toLowerCase())) {
+                    return response;
+                }
+            }
+            
+            // Default response if no keywords matched
+            return keywordResponses.default;
+        }
+
+        // Function to show typing indicator
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            scrollToBottom();
+        }
+
+        // Function to hide typing indicator
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // Function to scroll to the bottom of the chat
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+        }
+    </script>
+</body>
+</html>
